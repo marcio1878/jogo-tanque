@@ -4,6 +4,7 @@
 #  para quem acessar pelo navegador.
 # ==========================================
 
+import os
 from flask import Flask, render_template, request, jsonify
 
 app = Flask(__name__)
@@ -67,7 +68,9 @@ def salvar():
     return jsonify({"ok": True})
 
 
-# host="0.0.0.0" deixa outros computadores da rede acessarem a VM
-# port=5000 é a porta que o ngrok vai usar
+# host="0.0.0.0" deixa outros computadores acessarem o servidor.
+# A porta vem da variável PORT (o Render define isso sozinho);
+# se não existir, usa 5000 (quando roda na VM/local).
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    porta = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=porta)
