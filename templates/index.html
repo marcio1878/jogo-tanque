@@ -2,49 +2,101 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <title>Batalha de Tanques</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>IRONBYTE - Batalha de Tanques</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/estilo.css">
 </head>
 <body>
-    <h1>BATALHA DE TANQUES</h1>
+    <h1>IRONBYTE</h1>
 
     <!-- O texto do painel é preenchido pelo jogo.js -->
     <div id="painel"></div>
 
-    <canvas id="tela" width="800" height="560"></canvas>
+    <div id="arena">
+        <canvas id="tela" width="880" height="560"></canvas>
 
-    <!-- Menu inicial: escolher 1 ou 2 jogadores -->
-    <div id="menu" class="caixa">
-        <h2>ESCOLHA O MODO</h2>
-        <button id="botao1Jogador">1 JOGADOR</button>
-        <p>Você contra os tanques inimigos.<br>Mover: WASD ou setas | Atirar: ESPAÇO</p>
-        <button id="botao2Jogadores">2 JOGADORES (X1)</button>
-        <p>
-            <span class="verde">P1:</span> WASD + ESPAÇO<br>
-            <span class="azul">P2:</span> setas + ENTER
-        </p>
+        <!-- Menu inicial -->
+        <div id="menu" class="caixa">
+            <svg id="emblema" viewBox="0 0 220 212" width="180" aria-label="Emblema IronByte">
+                <defs>
+                    <linearGradient id="aco" x1="0" y1="0" x2="0.3" y2="1">
+                        <stop offset="0" stop-color="#f2f4f5"/><stop offset="0.45" stop-color="#9aa3a9"/>
+                        <stop offset="0.55" stop-color="#5a6368"/><stop offset="1" stop-color="#c9cfd3"/>
+                    </linearGradient>
+                    <radialGradient id="miolo" cx="0.5" cy="0.35" r="0.75">
+                        <stop offset="0" stop-color="#3b5418"/><stop offset="1" stop-color="#11170a"/>
+                    </radialGradient>
+                    <linearGradient id="casco" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#d2f27a"/><stop offset="0.5" stop-color="#7fb01f"/><stop offset="1" stop-color="#2f4410"/>
+                    </linearGradient>
+                    <linearGradient id="faixa" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#ffe07a"/><stop offset="0.5" stop-color="#ffc233"/><stop offset="1" stop-color="#b8860b"/>
+                    </linearGradient>
+                </defs>
+                <polygon points="110,23 163.7,54 163.7,116 110,147 56.3,116 56.3,54" fill="url(#aco)" stroke="#2a2f33" stroke-width="4"/>
+                <polygon points="110,35 153,60 153,110 110,135 67,110 67,60" fill="url(#miolo)"/>
+                <!-- tanque visto de cima -->
+                <rect x="82" y="64" width="10" height="52" rx="4" fill="#2f4410"/>
+                <rect x="128" y="64" width="10" height="52" rx="4" fill="#2f4410"/>
+                <rect x="92" y="68" width="36" height="44" rx="6" fill="url(#casco)" stroke="#1c2a08" stroke-width="2"/>
+                <rect x="106" y="56" width="8" height="26" rx="2" fill="#2f4410"/>
+                <circle cx="110" cy="90" r="11" fill="#5c8418" stroke="#1c2a08" stroke-width="2"/>
+                <!-- rebites -->
+                <circle cx="110" cy="23" r="3" fill="#e8edf0"/><circle cx="163.7" cy="54" r="3" fill="#e8edf0"/>
+                <circle cx="163.7" cy="116" r="3" fill="#e8edf0"/><circle cx="110" cy="147" r="3" fill="#e8edf0"/>
+                <circle cx="56.3" cy="116" r="3" fill="#e8edf0"/><circle cx="56.3" cy="54" r="3" fill="#e8edf0"/>
+                <!-- faixa -->
+                <polygon points="25,152 39,169 25,186 195,186 181,169 195,152" fill="url(#faixa)" stroke="#5c4207" stroke-width="2"/>
+                <text x="110" y="175" text-anchor="middle" font-family="'Black Ops One',Arial" font-size="23" fill="#1a1405" stroke="#3a2a05" stroke-width="2" paint-order="stroke">IRONBYTE</text>
+                <text x="110" y="204" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11" fill="#cfd8bf" letter-spacing="2">HARDWARE BLINDADO</text>
+            </svg>
+            <div class="botoes">
+                <button id="botao1Jogador">1 JOGADOR</button>
+                <p>Sobreviva às ondas de tanques inimigos.</p>
+                <button id="botao2Jogadores">2 JOGADORES (X1)</button>
+                <p class="soDesktop">
+                    <span class="verde">P1:</span> WASD + ESPAÇO &nbsp;·&nbsp;
+                    <span class="azul">P2:</span> setas + ENTER
+                </p>
+            </div>
+        </div>
+
+        <!-- Fim de jogo (1 jogador) -->
+        <div id="fimDeJogo" class="caixa escondido">
+            <h2 class="vermelho">FIM DE JOGO</h2>
+            <p>Você fez <b id="pontosFinal">0</b> pontos na onda <b id="ondaFinal">0</b></p>
+            <input id="nome" type="text" maxlength="15" placeholder="Digite seu nome">
+            <button id="botaoSalvar">Salvar no ranking</button>
+            <h3>Ranking</h3>
+            <ol id="listaRanking"></ol>
+            <button id="botaoJogar">Jogar de novo</button>
+            <button class="botaoMenu">Menu</button>
+        </div>
+
+        <!-- Fim de jogo (X1) -->
+        <div id="fimX1" class="caixa escondido">
+            <h2 id="textoVencedor">JOGADOR 1 VENCEU!</h2>
+            <button id="botaoRevanche">Revanche</button>
+            <button class="botaoMenu">Menu</button>
+        </div>
+
+        <!-- Controles de toque (só aparecem no celular durante o jogo) -->
+        <div id="controlesToque">
+            <div id="joyBase"><div id="joyKnob"></div></div>
+            <div id="botaoTiro">FOGO</div>
+        </div>
+
+        <!-- Botão para voltar ao menu durante o jogo -->
+        <button id="botaoVoltar">☰ Menu</button>
     </div>
 
-    <!-- Fim de jogo no modo 1 jogador -->
-    <div id="fimDeJogo" class="caixa escondido">
-        <h2 class="vermelho">FIM DE JOGO</h2>
-        <p>Você fez <b id="pontosFinal">0</b> pontos</p>
-        <input id="nome" type="text" maxlength="15" placeholder="Digite seu nome">
-        <button id="botaoSalvar">Salvar no ranking</button>
-        <h3>Ranking</h3>
-        <ol id="listaRanking"></ol>
-        <button id="botaoJogar">Jogar de novo</button>
-        <button class="botaoMenu">Menu</button>
-    </div>
-
-    <!-- Fim de jogo no modo 2 jogadores -->
-    <div id="fimX1" class="caixa escondido">
-        <h2 id="textoVencedor">JOGADOR 1 VENCEU!</h2>
-        <button id="botaoRevanche">Revanche</button>
-        <button class="botaoMenu">Menu</button>
-    </div>
-
-    <p class="ajuda">Pausar: P</p>
+    <p class="ajuda">
+        <span class="soDesktop">Mover: WASD/setas &nbsp;·&nbsp; Atirar: ESPAÇO &nbsp;·&nbsp; Pausar: P &nbsp;·&nbsp; </span>
+        Power-ups: [E] escudo &nbsp; [R] tiro rápido &nbsp; [3] tiro triplo &nbsp; [+] vida
+    </p>
 
     <script src="/static/jogo.js"></script>
 </body>
